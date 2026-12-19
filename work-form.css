@@ -1,0 +1,210 @@
+.wf-form {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  --wf-error: #ff9a79;
+  --wf-fill: color-mix(in srgb, currentColor 4%, transparent);
+}
+[data-theme=light] .wf-form { --wf-error: #b33513 }
+.wf-form .wf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.wf-fields {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.wf-form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 500;
+}
+.wf-form :is(input:not(.wf-sr,[type=checkbox]), select) {
+  display: block;
+  background-color: var(--wf-fill);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: inherit;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.wf-form select { cursor: pointer; padding-right: 4px }
+.wf-form option { background: var(--panel); color: var(--text) }
+.wf-form input::placeholder { color: var(--dim); opacity: .8 }
+.wf-form input[readonly] { color: var(--dim) }
+.wf-form :is(input:not(.wf-sr), select):focus {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 23%, transparent);
+  outline-offset: 0;
+}
+.wf-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-radius: 30px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--wf-fill);
+}
+.wf-switch label { cursor: pointer; position: relative }
+.wf-switch span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 26px;
+  min-height: 40px;
+  font-weight: 550;
+  transition: background .18s, color .18s;
+}
+.wf-switch label:hover span { color: var(--text) }
+.wf-switch input:checked + span { background: var(--text); color: var(--bg) }
+.wf-switch input:focus-visible + span,
+.wf-form :is(.wf-upload,.wf-btn):focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+.wf-pair, .wf-counts {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.wf-pair label:only-of-type,
+.wf-pair label[hidden] + label, .wf-pair label:has(+ label[hidden]), .wf-pair .wf-help { grid-column: 1 / -1 }
+.wf-dates { grid-template-columns: 1.4fr 1fr }
+.wf-form .wf-help, .wf-error {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.wf-form .wf-help:empty, .wf-error:empty { display: none }
+.wf-form .wf-upload {
+  justify-items: center;
+  gap: 2px;
+  padding: 15px;
+  font-size: 13px;
+  border: 1px dashed var(--dim);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.wf-form .wf-upload strong { font-size: 15px; color: var(--text); font-weight: 560 }
+.wf-filename { max-width: 100%; overflow-wrap: anywhere }
+.wf-movie video { width: 100%; max-height: 270px; margin-top: 12px }
+.wf-form :is(.wf-movie,.wf-link) .wf-help { margin-top: 6px }
+.wf-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.wf-thumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--wf-fill);
+  color: var(--dim);
+  overflow: hidden;
+}
+.wf-thumb.wf-portrait { width: 84px; aspect-ratio: 9/16; justify-self: center }
+.wf-thumb img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #101011 }
+.wf-thumb img:not([hidden]) + svg { display: none }
+.wf-cover-buttons { display: grid; gap: 7px; justify-items: start }
+.wf-form .wf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  min-height: 40px;
+  font: inherit;
+  padding: 8px 16px;
+  letter-spacing: -.025em;
+  transition: border-color .2s, background-color .2s;
+}
+.wf-cover-buttons .wf-btn { font-size: 14px; padding: 7px 12px; min-height: 38px }
+.wf-form .wf-btn:hover, .wf-form .wf-upload:hover { background-color: var(--wf-fill); border-color: var(--dim) }
+.wf-form .wf-reset, .wf-form .wf-delete {
+  padding: 4px 0;
+  font-size: 14px;
+  text-align: left;
+  color: var(--dim);
+  justify-self: start;
+}
+.wf-form .wf-delete, .wf-form .wf-error { color: var(--wf-error) }
+.wf-reset:hover, .wf-delete:hover { text-decoration: underline; text-underline-offset: 3px }
+.wf-metrics { border-block: 1px solid var(--line) }
+.wf-metrics summary { padding-block: 15px; cursor: pointer; font-weight: 550 }
+.wf-metrics summary::marker { color: var(--accent) }
+.wf-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px }
+.wf-metrics .wf-help { margin: 8px 0 16px }
+.wf-form .wf-hide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  cursor: pointer;
+  min-height: 32px;
+}
+.wf-hide input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); flex: none }
+.wf-bottom {
+  background: var(--panel);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 18px;
+  padding-block: 14px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.wf-bottom .wf-error:not(:empty) { margin-bottom: 12px }
+.wf-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px }
+.wf-actions .wf-btn { min-height: 45px }
+.wf-actions .wf-save { background: var(--text); color: var(--bg); font-weight: 600 }
+.wf-actions .wf-save:enabled:hover { color: #141414; background-color: #ff845d; border-color: transparent }
+.wf-form button:disabled, .wf-fields:disabled { opacity: .6; cursor: default }
+@container (max-width: 355px) {
+  .wf-pair:not(.wf-dates) { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .wf-counts, .wf-dates { gap: 6px }
+  .wf-form input[type=number] { padding-inline: 7px }
+  .wf-counts label { font-size: 13px }
+  .wf-cover-buttons .wf-btn { font-size: 13px; padding-inline: 8px }
+  .wf-art { gap: 10px }
+}
+@container (max-width: 270px) {
+  .wf-counts, .wf-dates { grid-template-columns: minmax(0, 1fr) }
+  .wf-actions .wf-btn { padding-inline: 8px }
+  .wf-switch svg { display: none }
+}
+@media (pointer:coarse) {
+  .wf-form :is(input:not(.wf-sr,[type=checkbox]), select) { font-size: 16px }
+}
+@media (max-height: 420px) {
+  .wf-bottom { position: static }
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101011">
+  <title>Silentiumm — видеопортфолио</title>
+  <meta name="description" content="Видеопортфолио Silentiumm (нисан кашкай). Анимации, YouTube Shorts и полноформатные видео. Проекты для «Адеомы», ishaker, «Мармеладыча», MR Ant и «Рэнди».">
+  <link rel="icon" href="public/mark.svg" type="image/svg+xml">
+  <script>
+    try { if (localStorage.getItem('silentiumm-theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="folders.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="work-form.css">
+  <script defer src="portfolio.js"></script>
+  <script defer src="spiral.js"></script>
+  <script defer src="folders.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="backend.js"></script>
+  <script defer src="bootstrap.js"></script>
+</head>
+<body>
+  <div id="loading" role="status"><img src="public/mark.svg" alt="" width="44" height="44"><span>Silentiumm</span></div>
+  <div id="site" data-page="home" hidden>
+    <header>
+      <a class="brand" href="#home" aria-label="На главную">
+        <img src="public/mark.svg" width="46" height="46" alt="">
+        <span><strong id="name"></strong><small id="alias"></small></span>
+      </a>
+      <nav class="tabs" id="home-tabs" aria-label="Вид главной страницы">
+        <button data-home="spiral" aria-pressed="true">Спираль</button>
+        <button data-home="list" aria-pressed="false">Список</button>
+      </nav>
+      <nav class="tabs" id="work-tabs" aria-label="Раздел портфолио" hidden>
+        <button data-section="commercial" aria-pressed="true">Для заказчиков</button>
+        <button data-section="personal" aria-pressed="false">Личное творчество</button>
+      </nav>
+      <div class="actions">
+        <button id="theme" class="round"></button>
+        <button id="contacts" class="pill" aria-haspopup="dialog">Связаться <i data-icon="external"></i></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" aria-label="Все работы">
+        <div id="reel">
+          <div id="spiral" aria-label="Спираль видео" aria-roledescription="Карусель"></div>
+          <div class="reel-caption" aria-live="polite" aria-atomic="true"></div>
+          <div id="reel-nav">
+            <span class="reel-count"></span>
+            <button type="button" class="round" data-direction="-1" aria-label="Предыдущая работа"><i data-icon="left"></i></button>
+            <button type="button" class="round" data-direction="1" aria-label="Следующая работа"><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <div id="home-list" hidden></div>
+        <a id="entry" href="#portfolio" class="pill"><i data-icon="folder"></i>Портфель<i data-icon="external"></i></a>
+      </section>
+      <div id="portfolio" hidden>
+        <section id="clients"><h2>Заказчики</h2><div id="folders"></div></section>
+        <div id="collections"></div>
+      </div>
+      <div id="case" hidden></div>
+      <div id="empty" hidden><h2>Работ пока нет</h2><button class="pill" id="reset">Сбросить фильтры</button></div>
+    </main>
+
+    <footer hidden>
+      <div class="filters">
+        <div class="filter" id="client-filter">
+          <button class="pill" data-filter="client" aria-expanded="false" aria-controls="client-options"></button>
+          <div class="options popup" id="client-options" hidden></div>
+        </div>
+        <div class="filter">
+          <button class="pill" data-filter="format" aria-expanded="false" aria-controls="format-options"></button>
+          <div class="options popup" id="format-options" hidden></div>
+        </div>
+      </div>
+      <a href="#home" class="home-link"><i data-icon="left"></i> На главную</a>
+      <div class="views" role="group" aria-label="Вид портфолио">
+        <button data-view="gallery" aria-pressed="true" aria-label="Галерея"><i data-icon="gallery"></i><span>Галерея</span></button>
+        <button data-view="list" aria-pressed="false" aria-label="Список"><i data-icon="list"></i><span>Список</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="stats-popup" class="popup" role="region" aria-label="Статистика видео" hidden></div>
+  <dialog id="contact-dialog" aria-labelledby="contact-title">
+    <div class="contact-box">
+      <button class="round close" aria-label="Закрыть" autofocus><i data-icon="close"></i></button>
+      <img src="public/mark.svg" width="52" height="52" alt="">
+      <h2 id="contact-title">Связаться со мной</h2>
+      <p id="bio" hidden></p>
+      <div class="contact-row">
+        <a id="telegram" target="_blank" rel="noopener noreferrer"><i data-icon="telegram"></i><span></span><i data-icon="external"></i></a>
+        <button data-copy="telegram" class="round" aria-label="Скопировать ник в Telegram"><i data-icon="copy"></i></button>
+      </div>
+      <div class="contact-row">
+        <a id="email"><i data-icon="mail"></i><span></span><i data-icon="external"></i></a>
+        <button data-copy="email" class="round" aria-label="Скопировать почту"><i data-icon="copy"></i></button>
+      </div>
+      <span class="copy-status" role="status"></span>
+    </div>
+  </dialog>
+
+  <dialog id="player" aria-labelledby="player-title">
+    <div class="player-content">
+      <div class="player-head">
+        <div><h2 id="player-title"></h2><p class="meta"></p></div>
+        <button class="round close" aria-label="Закрыть видео" autofocus><i data-icon="close"></i></button>
+      </div>
+      <div class="screen">
+        <video playsinline controls preload="none"></video>
+        <div id="youtube-screen" hidden></div>
+        <p id="video-error" hidden>Не удалось загрузить видео</p>
+      </div>
+      <button id="player-prev" class="round" aria-label="Предыдущая работа"><i data-icon="left"></i></button>
+      <button id="player-next" class="round" aria-label="Следующая работа"><i data-icon="right"></i></button>
+      <div class="player-foot">
+        <a id="youtube-link" target="_blank" rel="noopener" hidden><span>Смотреть на YouTube</span> <i data-icon="external"></i></a>
+        <div id="player-stats"></div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

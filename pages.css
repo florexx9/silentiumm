@@ -1,0 +1,210 @@
+/* Оболочка главной, портфеля и папки */
+:root { --lower: max(clamp(26px,4.3vh,64px),env(safe-area-inset-bottom)) }
+:root, #player { --credit-ink: #ff916b }
+:root[data-theme=light] { --credit-ink: #ac350e }
+html { scrollbar-width: thin; scrollbar-color: var(--line) var(--bg) }
+body { overflow-x: clip }
+/* Масштабируем интерфейс, сохраняя главную во всю высоту окна. */
+:root { --site-scale: 1 }
+@supports (zoom: .8) {
+  :root { --site-scale: .8 }
+  #site, #stats-popup, #contact-dialog, #player { zoom: var(--site-scale) }
+}
+#site { display: block; min-height: calc(100dvh / var(--site-scale)); height: auto }
+#site::before { position: fixed; mask-image: linear-gradient(transparent, #000 19%, #000 76%, transparent) }
+#site > header { z-index: 20; position: relative; pointer-events: none }
+header > * { pointer-events: auto }
+#site[data-page=case] .actions { grid-column: -2 }
+#site[data-page=home] { height: calc(100dvh / var(--site-scale)); overflow: clip }
+#site[data-page=home] header { position: absolute; inset: 0 0 auto; padding-bottom: 5vh; background: linear-gradient(var(--bg),transparent) }
+#site[data-page=home] main { position: absolute; inset: 0 }
+#home, #reel, #spiral { position: absolute; inset: 0 }
+#reel { isolation: isolate; overflow: hidden }
+#reel::after {
+  content: ""; z-index: 40; pointer-events: none; position: absolute; inset: auto 0 0; height: 18vh;
+  background: linear-gradient(transparent, color-mix(in srgb,var(--bg) 72%,transparent) 74%,var(--bg));
+}
+#spiral { touch-action: pinch-zoom; overflow: hidden; cursor: grab; user-select: none }
+#spiral canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.orbit-card {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  transition: none; will-change: transform; color: white; border-radius: 12px;
+}
+.orbit-card img { visibility: hidden; width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; object-fit: cover; border-radius: 12px }
+.orbit-card.portrait img { object-fit: contain; background: #101011 }
+.flat-renderer img, .orbit-card.no-texture img { visibility: visible }
+#spiral.grabbing, .grabbing .orbit-card { cursor: grabbing }
+.look {
+  display: inline-flex; gap: 7px; align-items: center; padding: 11px 17px;
+  opacity: 0; scale: .8; border-radius: 100px; background: #fcfcfc; color: #141414;
+  font-size: 13px; font-weight: 560; transition: .25s; pointer-events: none; box-shadow: 0 2px 20px #0001;
+}
+.look .icon { width: 12px; height: 12px; fill: currentColor; stroke: none }
+.orbit-card:is(.is-over,:focus-visible) .look { opacity: 1; scale: 1 }
+#entry {
+  position: absolute; z-index: 55; left: 50%; translate: -50% 0; bottom: var(--lower);
+  background: var(--text); color: var(--bg); height: 56px; padding: 0 22px;
+  font-size: 17px; font-weight: 570; gap: 10px; box-shadow: 0 8px 36px #0002;
+  transition: transform .24s, background-color .24s, color .24s;
+}
+#entry .i-folder { fill: var(--accent); stroke: var(--accent); width: 22px; height: 22px }
+#entry .i-external { margin-left: 7px; height: 17px; width: 17px; transition: translate .25s }
+#entry:hover { transform: translateY(-4px) }
+#entry:hover .i-external { translate: 2px -2px }
+#home-tabs { padding: 0 15px; gap: 22px; flex-wrap: nowrap; border-radius: 70px; backdrop-filter: blur(20px); background: color-mix(in srgb,var(--bg) 60%,transparent) }
+#home-tabs button { font-size: 14px; height: 38px }
+.reel-caption, #reel-nav { position: absolute; bottom: var(--lower); z-index: 45 }
+.reel-caption { left: var(--side); width: min(32vw,420px); pointer-events: none; text-shadow: 0 1px 9px var(--bg) }
+.reel-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; font-size: 13px; margin-bottom: 6px }
+.new-badge {
+  display: inline-flex; align-items: center; padding: .32em .7em; line-height: 1;
+  border-radius: 99px; font-size: max(.88em, 12px); letter-spacing: -.015em;
+  font-weight: 640; color: #201008; background: #ff784b; text-shadow: none;
+}
+.reel-tag:has(.new-badge)::before { display: none }
+.cf-image .new-badge { position: absolute; left: 5cqw; top: 5cqw; font-size: clamp(11px, 5cqw, 15px) }
+.reel-tag b { font-weight: 550 }
+.reel-tag span { color: var(--dim) }
+.work-roles, .work-part {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--credit-ink);
+  font-weight: 540;
+  font-style: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.work-roles .icon, .work-part .icon { width: 1.15em; height: 1.15em }
+.work-part { font-variant-numeric: tabular-nums }
+#player:has(.work-part) #youtube-link { color: var(--credit-ink); border-color: currentColor }
+.reel-tag .work-roles .icon { display: none }
+.reel-tag:has(.work-roles)::before { flex-shrink: 0 }
+.reel-tag::before { content:""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent) }
+.reel-title { font-size: clamp(16px,1.3vw,23px); line-height: 1.15; font-weight: 530; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere }
+#reel-nav { right: var(--side); display: flex; align-items: center; gap: 9px; margin-bottom: 5px }
+.reel-count { font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .01em; margin-right: 14px }
+.reel-count span { color: var(--dim); margin-left: 5px }
+#home-list { position: absolute; inset: max(14vh,108px) 0 max(14vh,110px); padding: 26px var(--side); overflow: auto; scrollbar-width: thin; mask-image: linear-gradient(transparent,#000 6%,#000 94%,transparent) }
+#home-list .row { animation: lift .4s ease-out }
+
+/* Отдельные галереи внутри общей прокручиваемой страницы */
+#site[data-page=portfolio] main { padding-bottom: 20px }
+#site[data-page=portfolio] footer {
+  position: sticky; bottom: 0; z-index: 30; padding-top: 40px;
+  background: linear-gradient(transparent,var(--bg) 33%); pointer-events: none;
+}
+#site[data-page=portfolio] footer > * { pointer-events: auto }
+#portfolio, #case { animation: lift .32s ease-out }
+#case { max-width: max(384px,100vw); margin-inline: auto; padding-inline: var(--side); min-height: 75vh }
+#folders { max-width: 2300px; margin-inline: auto }
+#site[data-page=case] main { overflow: visible }
+.collection { padding-top: clamp(32px,5vh,80px) }
+.collection h2, #clients h2 {
+  margin-inline: var(--side); font-size: clamp(25px,2.4vw,48px); line-height: 1;
+  letter-spacing: -.055em; font-weight: 550; display: flex; gap: 11px;
+}
+.collection h2 sup { font-size: .45em; font-weight: 500; color: var(--accent); letter-spacing: -.015em; align-self: flex-start }
+.collection .deck { padding-block: clamp(32px,6vh,80px) 6vh; position: relative; gap: clamp(18px,2.4vh,30px) }
+.collection .deck .stage { height: min(21vw,37dvh,580px) }
+.collection .deck.shorts .stage { height: min(42dvh,49vw,640px) }
+.deck .caption h1 { font-size: clamp(30px,min(3.6vw,5.6vh),65px) }
+.deck .caption.long-title h1 { font-size: clamp(25px,min(3vw,4.6vh),55px) }
+.deck .paging { margin-top: 6px }
+.deck .stage { cursor: grab }
+.deck .stage .frame { background-color: var(--panel) }
+.deck .stats { margin-top: clamp(12px,1.7vh,24px) }
+.rows { padding: 32px var(--side) 60px }
+.home-link { display: inline-flex; align-items: center; gap: 8px; grid-column: 2; justify-self: center; color: var(--dim); font-size: 14px }
+.home-link .icon { width: 17px }
+.home-link:hover { color: var(--text) }
+.collection + .collection { border-top: 1px solid var(--line) }
+/* По прямой ссылке вся подборка открывается с начала экрана. */
+.direct-animations #animations:not(.unused) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh / var(--site-scale) - 106px - var(--lower));
+}
+.collection .frame[aria-hidden=true] { pointer-events: none }
+.collection.unused { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(32px,5.4vh,70px) }
+.collection.unused p { font-size: 15px; color: var(--dim); margin-right: var(--side) }
+.unused h2 sup { color: var(--dim) }
+#clients { border-bottom: 1px solid var(--line); padding: clamp(24px,4vh,64px) var(--side) clamp(26px,4.6vh,70px) }
+#clients h2 { margin: 0 0 clamp(20px,3.3vh,58px); font-size: clamp(32px,3.3vw,65px) }
+#empty { min-height: 62vh }
+#empty h2 { font-size: clamp(25px,4vw,52px); font-weight: 500; letter-spacing: -.055em }
+#stats-popup { z-index: 90 }
+
+@media (min-width: 771px) {
+  .collection:not(.unused) h2 { min-height: var(--control); align-items: center }
+  .collection .deck { padding-top: clamp(25px,4.4vh,74px) }
+  .collection .deck .paging { position: absolute; top: calc(-1 * var(--control)); right: var(--side); margin: 0 }
+  .collection .deck.shorts .stage { height: min(clamp(32dvh,60dvh - 156px,42dvh),49vw,640px) }
+}
+@media (min-width: 771px) and (max-height: 800px) {
+  .collection { padding-top: 3.8vh }
+  .collection .deck { padding-top: 3.8vh }
+  .collection .deck .stats { margin-top: 9px }
+  .collection .deck .meta { margin-top: 6px }
+}
+@media (min-width: 771px) and (max-width: 1020px) {
+  .deck .paging { gap: 12px }
+  .deck .position { gap: 10px }
+  .deck .scale button { width: 10px }
+}
+@media (max-width: 930px) {
+  #reel-nav { gap: 6px }
+  .reel-count { margin-right: 6px }
+  .reel-caption { width: 30vw }
+  #home-tabs { gap: 12px }
+  #entry { height: 49px; padding-inline: 18px; font-size: 16px }
+  .deck .scale button { width: 10px }
+}
+@media (max-width: 770px) {
+  :root { --lower: max(20px,env(safe-area-inset-bottom)) }
+  .row:not(.short-row) .row-open > span:last-child { padding-bottom: 30px }
+  .row-open img { flex: none; height: auto }
+  .meta :is(.work-roles,.work-part) { flex-basis: 100%; justify-content: inherit }
+  #home-tabs { margin-top: -6px }
+  #home-tabs button { font-size: 13px; height: 32px }
+  #reel-nav { position: absolute; bottom: var(--lower); left: var(--side); right: var(--side); justify-content: space-between; pointer-events: none }
+  #reel-nav .round { pointer-events: auto }
+  .reel-count { display: none }
+  .reel-caption { bottom: calc(var(--lower) + 72px); text-align: center; width: calc(100% - 2*var(--side)); text-shadow: 0 1px 5px var(--bg), 0 1px 14px var(--bg) }
+  .reel-title { max-width: 460px; font-size: 15px; margin: auto }
+  .reel-tag { justify-content: center; font-size: 12px }
+  #reel::after { height: 31vh; background: linear-gradient(transparent, var(--bg) 68%) }
+  #site[data-page=home] header { padding-bottom: 6vh; background: linear-gradient(var(--bg) 32%,transparent) }
+  #home-list { inset: 108px 0 82px }
+  #portfolio .shorts .stage { height: min(39dvh,90vw) }
+  #portfolio .deck:not(.shorts) .stage { height: min(33dvh,52vw) }
+  .collection { padding-top: 24px }
+  .collection h2 { font-size: clamp(21px,5.5vw,28px); margin-right: 8px; gap: 7px }
+  .collection .deck { padding-block: clamp(24px,4.5vh,48px) 34px; gap: 18px }
+  .collection .caption.long-title h1 { font-size: clamp(18px,5vw,24px) }
+  .collection.unused { align-items: flex-start; flex-direction: column; padding: 24px 0; gap: 10px }
+  .collection.unused p { margin-left: var(--side); font-size: 13px }
+  #site[data-page=portfolio] footer { grid-template-columns: 1fr auto; gap: 8px; padding-top: 18px; background: linear-gradient(transparent,var(--bg) 23%) }
+  .home-link { grid-area: 1/1/2/-1; justify-self: center; font-size: 13px; min-height: 24px }
+  .filters { grid-area: 2/1 }
+  .views { grid-area: 2/2 }
+  .deck .paging { gap: 12px }
+  .deck .scale button { width: min(3vw,14px) }
+  #clients h2 { margin-bottom: 22px }
+  #folders { max-width: min(94vw, max(340px, 55dvh)) }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #home-tabs { margin: 0 }
+  #home-list { inset: 54px 0 60px }
+  #entry { height: 40px; font-size: 14px }
+  .reel-caption { width: 30vw; bottom: var(--lower); text-align: left }
+  .reel-title { font-size: 12px }
+  .reel-tag { justify-content: start; font-size: 11px }
+  #reel-nav { left: auto; gap: 10px }
+  #site[data-page=portfolio] footer { grid-template-columns: 1fr auto 1fr; gap: 4px; background: var(--bg); padding-top: 6px }
+  .filters { grid-area: 1/1 }
+  .home-link { grid-area: 1/2 }
+  .views { grid-area: 1/3 }
+  .deck .caption.long-title h1 { font-size: 16px }
+}
