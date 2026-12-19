@@ -20,7 +20,6 @@
     exit:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5',
     search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0',
     off:'M3 3l18 18M10 5q7-2 12 7l-3 4M6 7l-4 5q5 9 14 6M10 10a3 3 0 0 0 4 4',
-    check:'M5 12l5 5L20 6',
   }
   const glyph=k=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyphs[k]}"/></svg>`
   launch.innerHTML=glyph('pencil')+'<span>Редактировать портфолио</span>'
@@ -30,6 +29,11 @@
   const get=()=>catalogue.data
   const draft=()=>structuredClone(get())
   const list=d=>sections.flatMap(s=>d[s])
+  function arranged(s) {
+    const d=get()
+    if(d.manualOrder) return d[s]
+    return [...mix(d[s].filter(w=>!w.hidden)),...d[s].filter(w=>w.hidden)]
+  }
   const grouped=(d,id)=>sections.find(s=>d[s].some(x=>x.id===id))
   const back=$('#studio-back')
   const status=$('#studio-status')
@@ -171,7 +175,7 @@
       <option value="personal">Личные · ${model.personal.length}</option>
       <option value="hidden">Скрытые · ${hidden}</option>
     </select>
-    <button data-action="order" title="Ручной порядок действует внутри разделов. Стрелки сразу меняют порядок.">${model.manualOrder?'Вернуть автопорядок':'Порядок по дате'}</button>
+    <button data-action="order" title="Ручной порядок действует внутри разделов. Стрелки сразу меняют порядок.">${model.manualOrder?'Вернуть автопорядок':'Упорядочить вручную'}</button>
     </div>
     <div id="studio-works"></div>`
     const field=$('#studio-search')
@@ -186,9 +190,10 @@
     const model=get()
     const shown=sections.flatMap(s=> {
       if(sections.includes(filter) && filter!==s) return []
-      return model[s].filter(w=> (filter!=='hidden'||w.hidden) &&
+      const ordered=arranged(s)
+      return ordered.filter(w=> (filter!=='hidden'||w.hidden) &&
         [w.client,w.title,w.format].join(' ').toLowerCase().includes(search.trim().toLowerCase())).map(w=>{
-          const i=model[s].indexOf(w)
+          const i=ordered.indexOf(w)
           const status=w.hidden?'Скрыто':w.client || (s==='personal'?'Личное':w.format)
           const move=(dir,disabled)=>`<button data-move="${dir}" aria-label="${dir==='up'?'Поднять':'Опустить'}" ${disabled?'disabled':''}>${glyph(dir)}</button>`
           return `<article class="st-work${w.hidden?' st-muted':''}" data-id="${text(w.id)}">
@@ -323,7 +328,7 @@
       }
       if(a==='logout' && allowChange()){
         lock(true)
-        try {await catalogue.logout();dirty=false;location.replace(location.pathname+ '?view=public#portfolio');location.reload()}
+        try {await catalogue.logout();dirty=false;history.replaceState(null,'',location.pathname+'#portfolio');location.reload()}
         finally {lock(false)}
       }
       if(a==='add-work') work()
@@ -332,11 +337,13 @@
       if(b.hasAttribute('data-edit-folder')) folder(b.dataset.editFolder)
       if(a==='order') {
         const next=draft()
+        if(!next.manualOrder) for(const s of sections) next[s]=arranged(s)
         next.manualOrder=!next.manualOrder
         await save(next)
       }
       if(b.hasAttribute('data-hide-work') || b.dataset.move) {
         const next=draft()
+        if(b.dataset.move && !next.manualOrder) for(const s of sections) next[s]=arranged(s)
         const entries=next[grouped(next,id)]
         const index=entries.findIndex(w=>w.id===id)
         if(b.dataset.move) {

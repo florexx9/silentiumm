@@ -11,13 +11,13 @@
       loaded ||= Promise.all([catalogue.script('work-form.js'),catalogue.script('admin.js')])
       await loaded
     }
-    if (catalogue.owner || adminRequested) {
+    if (window.top === window.self && (catalogue.owner || adminRequested)) {
       await studio()
       if (adminRequested) window.openStudio()
     }
     loading.remove()
     window.addEventListener('hashchange',async event=>{
-      if (new URL(event.newURL).hash==='#admin' && !loaded) {
+      if (window.top===window.self && new URL(event.newURL).hash==='#admin' && !loaded) {
         await studio()
         window.openStudio()
       }

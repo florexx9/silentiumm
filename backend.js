@@ -86,12 +86,13 @@ window.catalogue = (() => {
       if (!config.publishableKey?.startsWith('sb_publishable_') || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)) throw Error('Проверьте настройки каталога.')
       await script('vendor.js')
       client = window.portfolioSDK.createClient(config.url,config.publishableKey,{auth:{
-        detectSessionInUrl:false, persistSession:true, storage:sessionStorage, autoRefreshToken:true
+        detectSessionInUrl:false, persistSession:window.top===window.self,
+        storage:window.top===window.self ? sessionStorage : undefined, autoRefreshToken:true
       }})
       bucket = client.storage.from('portfolio-media')
       install(await rpc('portfolio_read',{}))
       await sign()
-      if (files.size) setInterval(()=>sign().catch(()=>{}), 2700000)
+      setInterval(()=>sign().catch(()=>{}), 2700000)
     } else if (mode === 'local') {
       if (token) {
         try {install(await localCall('login',{token})); return}
@@ -102,7 +103,7 @@ window.catalogue = (() => {
   }
 
   async function login(email, password) {
-    if (!client) throw Error('Вход недоступен.')
+    if (!client || window.top!==window.self) throw Error('Для входа открой сайт в отдельной вкладке.')
     const {error} = await client.auth.signInWithPassword({email,password})
     if (error) throw Error(error.status===429 ? 'Слишком много попыток. Попробуй позже.' : 'Проверь почту и пароль.')
     const result = await rpc('portfolio_read',{})
